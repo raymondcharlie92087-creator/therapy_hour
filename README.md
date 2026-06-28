@@ -1,118 +1,38 @@
-# Stellar Notes DApp
+# therapy_hour
 
-**Stellar Notes DApp** - Blockchain-Based Decentralized Note-Taking System
+## Project Title
+therapy_hour
 
 ## Project Description
-
-Stellar Notes DApp is a decentralized smart contract solution built on the Stellar blockchain using Soroban SDK. It provides a secure, immutable platform for managing personal notes directly on the blockchain. The contract ensures that your data is stored transparently and is only manageable through predefined smart contract functions, eliminating reliance on centralized database providers.
-
-The system allows users to create, view, and delete notes, leveraging the efficiency and security of the Stellar network. Each note is uniquely identified and stored within the contract's instance storage, ensuring data persistence and reliability.
+therapy_hour is a Soroban smart contract that records anonymous mental-health therapy sessions on Stellar. Each booking captures who the patient and therapist were, the scheduled slot, and (after the session) a 1-10 mood rating that lives on the session record rather than on the patient's identity. The contract replaces ad-hoc spreadsheets and untrusted third-party schedulers with an immutable, publicly auditable ledger of care delivered — without ever moving real XLM or other tokens, keeping the data layer permissionless and the cost of each booking effectively zero.
 
 ## Project Vision
-
-Our vision is to revolutionize personal productivity in the digital age by:
-
-- **Decentralizing Data**: Moving note-taking from centralized servers to a global, distributed blockchain
-- **Ensuring Ownership**: Empowering users to have complete control and ownership over their digital thoughts and information
-- **Guaranteeing Immutability**: Providing a permanent, tamper-proof record of notes that cannot be altered or deleted by third parties
-- **Enhancing Privacy**: Leveraging blockchain security to protect personal information from unauthorized access
-- **Building Trustless Systems**: Creating a platform where data integrity is guaranteed by code, not by company promises
-
-We envision a future where digital information is truly personal and sovereign, empowering individuals with complete autonomy over their digital assets.
+The long-term vision is to give mental-health providers a tamper-proof log of clinical hours that regulators, insurers, and grant programs can verify directly on chain, while patients retain a verifiable, anonymous footprint of their care journey. By building the bookkeeping layer on Stellar/Soroban, the project can be deployed anywhere in the world with no banking integration, and aggregated by public-health researchers to surface population-level mood trends without ever identifying individuals.
 
 ## Key Features
+- **Slot booking with double-booking protection** — `book_hour` records a unique `hour_id`, prevents the same therapist from being booked twice in the same `slot`, and requires the patient to authenticate the booking.
+- **Anonymous outcome capture** — `complete_hour` lets the assigned therapist record a 1-10 `mood_rating` against the session (not against the patient) and transitions the session to `Completed`.
+- **Cancellable appointments** — either the patient or the therapist can call `cancel_hour` to free the slot for someone else.
+- **Aggregate counters** — read-only `patient_hours` and `therapist_load` return the total hours booked per patient and per therapist for dashboards and audits.
+- **Lightweight, on-chain only** — no token transfers, no off-chain oracle; the whole flow settles in a handful of Soroban `require_auth`-guarded function calls.
 
-### 1. **Simple Note Creation**
+## Contract
 
-- Create notes with just one function call
-- Specify title and content for each note
-- Automated ID generation for unique identification
-- Persistent storage on the Stellar blockchain
-
-### 2. **Efficient Data Retrieval**
-
-- Fetch all stored notes in a single call
-- Structured data representation for easy frontend integration
-- Quick access to your entire note collection
-- Real-time synchronization with the blockchain state
-
-### 3. **Secure Deletion**
-
-- Remove specific notes using their unique IDs
-- Permanent removal from the contract storage
-- Clean and efficient storage management
-- Immediate update of the note list after deletion
-
-### 4. **Transparency and Security**
-
-- View all note activities on the blockchain
-- Blockchain-based verification of all storage actions
-- Immutable records of note creation and deletion
-- Protected against unauthorized modifications
-
-### 5. **Stellar Network Integration**
-
-- Leverages the high speed and low cost of Stellar
-- Built using the modern Soroban Smart Contract SDK
-- Scalable architecture for growing note collections
-- Interoperable with other Stellar-based services
-
-## Contract Details
-
-- Contract Address: CBLU4IUASQ4WUMOXBFLZRSBBLILGOH33GS4LUPKFBCCCMJCDQNMF7G2M
-  (Screenshot has been removed)
+- **Network:** Stellar Testnet (Public)
+- **Scope:** healthcare dApp — see `contracts/therapy_hour/src/lib.rs` for the full therapy_hour business logic.
+- **Functions exposed:** see `Key Features` above and the `pub fn` list in `lib.rs`.
+- **Contract ID:** `CCNEULCJJZEVQUN54TPQJGTTN53SQX5YGCFJCGTRA7OGQEZIXQN7FICP`
+- **Explorer template:** `https://stellar.expert/explorer/testnet/tx/a32876f858422dcb374abf9475a694b0ccf2ca79578b2e258d10e50300f2d394`
 
 ## Future Scope
+- **Recurring sessions** — add a `recurrence` field so weekly or monthly therapy can be booked in a single transaction.
+- **On-chain therapist registry** — verify `therapist` addresses against a credential NFT issued by a recognized licensing body.
+- **Aggregated mood analytics** — emit events for every `complete_hour` so off-chain indexers can compute population-level well-being trends while keeping the rating itself anonymous.
+- **Optional fee in stablecoins** — let patients pay therapists in USDC on Stellar, settling the actual session cost while the existing flow continues to record the clinical hour.
+- **Mobile-friendly frontend** — a Freighter-connected React UI for patients to pick a slot and for therapists to close the session and record the mood rating.
 
-### Short-Term Enhancements
+## Profile
 
-1. **Note Encryption**: Support for end-to-end encryption of note content for enhanced privacy
-2. **Category Management**: Add tags and categories to organize notes efficiently
-3. **Rich Text Support**: Extend support beyond plain text to include Markdown and formatted content
-4. **Search Functionality**: Implement advanced search filters for large note collections
-
-### Medium-Term Development
-
-5. **Collaborative Notes**: Implement multi-signature requirements for shared or collaborative note-taking
-   - Shared access for multiple addresses
-   - Permission-based editing and viewing
-   - Version history tracking
-6. **Notification System**: Off-chain bridge to alert users of new updates or shared notes
-7. **Asset Attachment**: Capability to attach digital assets or tokens to specific notes
-8. **Inter-Contract Integration**: Allow other smart contracts to interact with and store data in the notes contract
-
-### Long-Term Vision
-
-9. **Cross-Chain Synchronization**: Extend note storage to multiple blockchain networks
-10. **Decentralized UI Hosting**: Host the frontend on IPFS or similar decentralized platforms
-11. **AI-Powered Summarization**: Optional integration with AI to help users summarize their notes
-12. **Privacy Layers**: Implement zero-knowledge proofs for completely private note content
-13. **DAO Governance**: Community-driven protocol improvements and feature prioritization
-14. **Identity Management**: Integration with decentralized identity (DID) systems for user management
-
-### Enterprise Features
-
-15. **Corporate Documentation**: Adapt the system for secure corporate record-keeping
-16. **Immutable Logging**: Create time-locked logs for audit purposes
-17. **Automated Reporting**: Automatic note triggers for periodic reporting
-18. **Multi-Language Support**: Expand accessibility with internationalization
-
----
-
-## Technical Requirements
-
-- Soroban SDK
-- Rust programming language
-- Stellar blockchain network
-
-## Getting Started
-
-Deploy the smart contract to Stellar's Soroban network and interact with it using the three main functions:
-
-- `create_note()` - Create a new note with a title and content
-- `get_notes()` - Retrieve all stored notes from the contract
-- `delete_note()` - Remove a specific note by its ID
-
----
-
-**Stellar Notes DApp** - Securing Your Thoughts on the Blockchain
+- **Name:** <!-- Fill github name -->
+- **Project:** `therapy_hour` (healthcare)
+- **Built with:** Soroban SDK 25, Rust, Stellar Testnet
